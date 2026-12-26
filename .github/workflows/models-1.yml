@@ -1,0 +1,86 @@
+name: Reproduce paopaoAI model archives
+on:
+  push:
+    branches: ['release/models-1']
+    paths: ['.github/workflows/models-1.yml']
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'znan72751-bit/paopaoAI' && github.actor == 'znan72751-bit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0, 1, 2, 3, 4]
+    steps:
+      - name: Fetch fixed metadata from the original source commit
+        run: |
+          git init -q
+          git fetch -q --depth=1 https://github.com/znan72751-bit/paopaoAI.git 8a70dfde89b801968a1c4d91d1ec15f6e9f37a6e
+          git checkout -q FETCH_HEAD -- models
+      - name: Verify original model data and recreate licensed archives
+        env:
+          INDEX: ${{ matrix.index }}
+        run: |
+          cd models
+          python3 - <<'PY'
+          import os, zipfile, subprocess, hashlib, pathlib, json
+          import install as m
+          from pathlib import Path
+          expected = {n: h for h,n in (line.split() for line in """6b65a7f0aad75c4df0ec1280475222bd82fbea6229078b2c8aacde42f73218bb  sha256-e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60.01.zip
+          d043e2aefe791de68ea60dbb2c4845f3f586003978e0ebd09102338642fbbaff  sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50.01.zip
+          ef38f907f569b956a35376f19c7ea6064fd959f27964d3de6a27e06e4b59bef7  sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50.02.zip
+          8a64f8e94033f5dcd930f13d8853cbe03867e640a2439a4bd34d6e47be037cde  anima_baseV10.safetensors.01.zip
+          26b624ad67b037004cfcb43ee6620920bccfbeaa9f67e9e51c65c47e1e1e0899  anima_baseV10.safetensors.02.zip
+          4ecb4e1da7048135f011760172fded707e64f923737de70a34094cf25fd059dd  anima_baseV10.safetensors.03.zip
+          0417e0be449c7f2dc7e088658c4107c76fce1915a8b917c97aacadaa6720a4e7  anima_baseV10_txt.safetensors.01.zip
+          cb788bc71d8fcd3c7d4d5f2cb4ec1c04218d0db1d9194f7dd7c98f7e6dbe15d5  qwenImage_qwenImageVAE.safetensors.01.zip""".splitlines())}
+          path, digest, size, url = [e for e in m.files() if e[2] > 1048576][int(os.environ['INDEX'])]
+          print(path, flush=True)
+          subprocess.run(['curl','-fsSL','--proto','=https','--proto-redir','=https','--retry','4','--retry-all-errors','--max-time','900','-o','weights',url],check=True)
+          if Path('weights').stat().st_size != size or m.digest(Path('weights')) != digest:
+              raise ValueError('Weight hash mismatch')
+          with open('weights','rb') as stream:
+              for name,num in m.parts(path,size):
+                  with zipfile.ZipFile(name,'x',compression=zipfile.ZIP_STORED) as z:
+                      for f in ['NOTICE.txt','Anima-LICENSE.md','Qwen-LICENSE.txt']:
+                          item = zipfile.ZipInfo(f,(2026,12,26,21,50,46))
+                          item.create_system = 0
+                          item.external_attr = 2176188416
+                          z.writestr(item,Path(f).read_bytes())
+                      payload = zipfile.ZipInfo('payload')
+                      payload.create_system = 0
+                      payload.external_attr = 25165824
+                      with z.open(payload,'w') as out:
+                          while num:
+                              block = stream.read(min(num,8*1024**2))
+                              if not block:
+                                  raise EOFError
+                              out.write(block)
+                              num -= len(block)
+                  if m.digest(Path(name)) != expected[name]:
+                      raise ValueError('Archive hash mismatch: '+name)
+                  print('Verified',name,flush=True)
+          PY
+      - name: Upload matching ZIPs to the draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: znan72751-bit/paopaoAI
+        run: |
+          set -euo pipefail
+          for f in models/*.zip; do
+            name="$(basename "$f")"
+            sha="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            for try in 1 2 3; do
+              info="$(gh api repos/znan72751-bit/paopaoAI/releases/498490234)"
+              jq -e '.draft and .tag_name=="models-1" and .target_commitish=="8a70dfde89b801968a1c4d91d1ec15f6e9f37a6e"' <<<"$info" >/dev/null
+              current="$(jq -r --arg n "$name" '.assets[] | select(.name==$n) | .digest' <<<"$info")"
+              if [ -n "$current" ]; then test "$current" = "$sha"; break; fi
+              if gh release upload models-1 "$f"; then break; fi
+              sleep 10
+            done
+            gh api repos/znan72751-bit/paopaoAI/releases/498490234 | jq -e --arg n "$name" --arg d "$sha" '.assets[] | select(.name==$n and .digest==$d)' >/dev/null
+          done
