@@ -1,0 +1,79 @@
+# 环境变量与密钥
+.env
+.env.local
+*.env
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 运行期数据（聊天记录）
+apps/api/data/
+*.db
+*.db-wal
+*.db-shm
+
+# 前端（当前零构建，预留）
+node_modules/
+dist/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地调试产物（Edge 无头截图用的 profile）
+.dsh-profile/
+_brand-check.*
+*.dsh-profile
+
+# 无头浏览器截图与调试 profile
+.shots/
+.dsh-profile*/
+
+# 打包用的自包含 Python 运行时（约 40MB 二进制，不入库）
+desktop/runtime/
+desktop/dist/
+
+# 本地视觉运行器、模型和下载缓存（数 GB，不入库）
+/local-ai/
+
+.env.*
+!.env.example
+**/.env
+**/local.properties
+**/.gradle/
+**/build/
+*.keystore
+*.jks
+*.log
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.apk
+*.aab
+*.zip
+*.safetensors
+*.gguf
+*.pt
+*.onnx
+*.pth
+*.exe
+*.asar*
+*.bak
+*.off
+*.temp
+**/GROWTH-AI/
+**/src/main/assets/public/
+**/.dsh-profile*/
+**/data/
+**/blobs/

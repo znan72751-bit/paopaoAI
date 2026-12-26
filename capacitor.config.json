@@ -1,0 +1,11 @@
+{
+  "appId": "ai.paopao.app",
+  "appName": "paopaoAI",
+  "webDir": "apps/web",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

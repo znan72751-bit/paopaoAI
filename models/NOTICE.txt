@@ -1,0 +1,10 @@
+Anima Base v1.0 / CircleStone Labs LLC
+https://huggingface.co/circlestone-labs/Anima
+Unmodified model data. Rights are granted directly by CircleStone Labs LLC under Anima-LICENSE.md, for non-commercial, non-production use only.
+
+“The CircleStone Model is licensed by CircleStone Labs LLC under the CircleStone Non-Commercial License. Copyright CircleStone Labs LLC.
+IN NO EVENT SHALL CIRCLESTONE LABS LLC BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH USE OF THIS MODEL.”
+
+Qwen3.5-4B / Qwen Team, Alibaba Cloud
+https://ollama.com/library/qwen3.5:4b
+Unmodified Ollama distribution. Apache License 2.0, see Qwen-LICENSE.txt.

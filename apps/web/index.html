@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>paopaoAI</title>
+  <meta name="description" content="paopaoAI — 面向个人用户的通用型 AI Assistant + Agent 平台。" />
+  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
+  <link rel="icon" href="assets/app-icon.ico" sizes="any" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============================ 侧边栏 ============================ -->
+    <aside class="sidebar">
+      <label class="sidebar__search">
+        <span class="icon" data-icon="search"></span>
+        <input id="conversation-search" type="search" placeholder="搜索对话内容...."
+               autocomplete="off" aria-label="搜索对话内容" />
+      </label>
+
+      <nav class="nav" id="nav" aria-label="主导航"></nav>
+
+      <button class="new-chat" id="new-chat" type="button">
+        <span class="icon" data-icon="plus"></span>
+        <span>新建对话</span>
+      </button>
+
+      <!-- 项目空间。放在「新建对话」和「最近」之间：项目是会话的上一层，
+           位置上就该在会话列表之上。内容由 components/project-bar.js 渲染。 -->
+      <div id="project-bar"></div>
+
+      <div class="sidebar__recent">
+        <div class="sidebar__label">
+          <span>最近</span>
+          <button id="recent-more" type="button" title="更多">
+            <span class="icon" data-icon="more"></span>
+          </button>
+        </div>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
+
+      <div class="status" id="status">
+        <span class="status__dot" id="status-dot"></span>
+        <span id="status-text">正在连接…</span>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__brand">
+          <img src="assets/brand/logo-mark.svg" alt="" />
+          <img src="assets/brand/wordmark.svg" alt="PAOPAO" />
+        </div>
+        <button class="sidebar__gear" id="gear" type="button" title="设置" aria-label="设置">
+          <span class="icon" data-icon="gear"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============================= 主区域 ============================= -->
+    <main class="main">
+      <!--
+        顶部栏。桌面端只露出右上角的头像；窄屏时左侧会浮出那颗胶囊。
+        胶囊里两个按钮（照设计稿）：
+          三个点   → 打开侧边栏
+          聊天气泡 → 开启新会话
+        为什么做成一颗胶囊而不是两个分开的圆钮：设计稿里它们是连在一起的
+        一个整体，视觉上更像一个「工具栏」而不是两个独立操作。
+      -->
+      <div class="mtop">
+        <div class="mtop__pill">
+          <button class="mtop__btn" id="menu-toggle" type="button" aria-label="打开侧边栏" title="侧边栏">
+            <span class="icon" data-icon="more"></span>
+          </button>
+          <button class="mtop__btn" id="topbar-new-chat" type="button" aria-label="开启新会话" title="新会话">
+            <span class="icon" data-icon="chat"></span>
+          </button>
+        </div>
+        <button class="main__user" id="user-btn" type="button" aria-label="账户">
+          <span class="icon" data-icon="user"></span>
+        </button>
+      </div>
+      <section class="view" id="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!--
+    手机抽屉的遮罩。点它关掉侧边栏 —— 没有它的话，用户拉开抽屉后
+    只能靠「选中某个会话」来关，那是个死胡同。
+    只在窄屏且抽屉打开时显示（见 sidebar.js 的 render）。
+  -->
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <!--
+    启动页（设计稿的「手机1」）。
+    它不只是好看：应用要等后端起来才能用，这段时间原本只有左下角一行
+    「正在连接…」。给它一个完整的启动画面，等待就不再像是卡住了。
+    连上之后自动淡出。
+  -->
+  <div class="splash" id="splash">
+    <div class="splash__inner">
+      <img class="splash__mark" src="assets/brand/mascot.svg" alt="" />
+      <img class="splash__word" src="assets/brand/wordmark.svg" alt="PAOPAO AI" />
+      <p class="splash__hint" id="splash-hint">正在连接…</p>
+    </div>
+  </div>
+
+  <!--
+    设计稿快检的结果卡片。用一个浮层而不是插进页面：
+    拖文件这件事和当前在哪个页面无关，浮层不会因为切页而丢失。
+    **全部内容在本地算出来的**，没有任何网络请求 —— 见 lib/image-analysis.js。
+  -->
+  <div class="drop-overlay" id="drop-overlay" hidden></div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

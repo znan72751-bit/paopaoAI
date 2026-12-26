@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 由 make-android-icons.py 生成；改颜色请改那个脚本的 BACKGROUND -->
+<resources>
+    <color name="ic_launcher_background">#EAF0FB</color>
+</resources>

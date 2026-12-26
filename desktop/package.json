@@ -1,0 +1,83 @@
+{
+  "name": "paopaoai-desktop",
+  "productName": "paopaoAI",
+  "private": true,
+  "version": "0.1.0",
+  "description": "paopaoAI 桌面应用外壳：内置 Python 运行时与后端，双击即启。",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:debug": "electron . --dev",
+    "build:runtime": "node build-runtime.mjs",
+    "dist": "node build-installer.mjs",
+    "dist:dir": "node build-installer.mjs --dir"
+  },
+  "devDependencies": {
+    "electron": "^44.7.0",
+    "electron-builder": "^26.0.12",
+    "jsdom": "^26.0.0",
+    "npm": "^12.2.0"
+  },
+  "build": {
+    "appId": "ai.paopao.desktop",
+    "productName": "paopaoAI",
+    "copyright": "paopaoAI",
+    "directories": {
+      "output": "dist",
+      "buildResources": "."
+    },
+    "files": [
+      "*.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "../apps/api",
+        "to": "apps/api",
+        "filter": [
+          "app/**/*",
+          "requirements.txt",
+          "run.py",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!**/.env*",
+          "!**/*.db*"
+        ]
+      },
+      {
+        "from": "../apps/web",
+        "to": "apps/web",
+        "filter": [
+          "index.html",
+          "pet.html",
+          "src/**/*",
+          "assets/**/*",
+          "!**/.env*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../apps/web/assets/app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "paopaoAI"
+    }
+  }
+}

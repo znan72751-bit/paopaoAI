@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn>=0.30
+openai>=1.40
+pydantic>=2.7
+# 手机配对二维码。纯 Python、无依赖，编码正确性由它负责；
+# 我们这侧的集成用 OpenCV 解码回原文来验证（见 scripts/verify-qr.mjs）。
+segno>=1.6

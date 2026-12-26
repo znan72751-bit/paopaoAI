@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">paopaoAI</string>
+    <string name="title_activity_main">paopaoAI</string>
+    <string name="package_name">ai.paopao.app</string>
+    <string name="custom_url_scheme">ai.paopao.app</string>
+</resources>

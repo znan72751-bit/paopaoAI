@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  明文 HTTP 的许可。
+
+  背景：Android 9（API 28）起默认禁止明文 HTTP。而这个应用的核心就是
+  「手机通过局域网连电脑上的后端」，那个后端是 http://10.x.x.x:8731 ——
+  不放行的话，一装上就什么都连不通。
+
+  为什么这里是一刀切的 base-config，而不是只放开局域网：
+  network-security-config 的 <domain> 只认主机名或具体 IP，
+  **不支持 CIDR 网段**，而每台电脑的局域网 IP 都不一样、还会变，
+  没法在打包时写死。所以只能整体放开。
+
+  这个取舍的代价，如实写在这里：
+    明文意味着同一局域网内的其他人**理论上可以嗅探到通信内容**，
+    包括配对令牌本身。这是「本地连接」这个架构的固有性质，不是这里
+    放宽配置才有的 —— 就算把这里收紧到只允许某几个 IP，
+    令牌还是明文在局域网上跑。
+    要真正解决，需要给后端配 HTTPS（自签证书或内网域名），
+    那是另一件事，没做。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

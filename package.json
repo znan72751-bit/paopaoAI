@@ -1,0 +1,25 @@
+{
+    "name": "paopaoai",
+    "private": true,
+    "version": "0.1.0",
+    "description": "paopaoAI。前端本身零构建零依赖，这里只放自检脚本需要的开发依赖。",
+    "scripts": {
+        "check": "node scripts/check-module-graph.mjs",
+        "test:work-mode": "node scripts/verify-work-mode.cjs",
+        "test:api": "node scripts/verify-api.mjs",
+        "test:e2e": "node scripts/verify-e2e.mjs",
+        "test:library": "node scripts/verify-library.mjs",
+        "test:model": "node scripts/verify-model-choice.mjs",
+        "test:tasks": "node scripts/verify-tasks.mjs",
+        "test:qr": "node scripts/verify-qr.mjs"
+    },
+    "devDependencies": {
+        "jsdom": "^26.0.0"
+    },
+    "type": "module",
+    "dependencies": {
+        "@capacitor/android": "^6.2.2",
+        "@capacitor/cli": "^6.2.2",
+        "@capacitor/core": "^6.2.2"
+    }
+}
